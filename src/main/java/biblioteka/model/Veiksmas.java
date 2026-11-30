@@ -4,6 +4,7 @@ package biblioteka.model;
 public enum Veiksmas {
     PERZIURETI_KNYGAS,
     PERZIURETI_SAVO_PASKOLAS,
+    REZERVUOTI_KNYGA,      // rezervuoti ir atšaukti savo rezervaciją
     SKOLINTI,
     PRIIMTI_GRAZINIMA,
     PERZIURETI_VELUOJANCIAS,

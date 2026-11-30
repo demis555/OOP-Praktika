@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS naudotojas (
     slaptazodzio_hash   TEXT NOT NULL,
     druska              TEXT NOT NULL,
     role                TEXT NOT NULL
-        CHECK (role IN ('ADMIN', 'BIBLIOTEKININKAS', 'SKAITYTOJAS'))
-);
+    CHECK (role IN ('ADMIN', 'BIBLIOTEKININKAS', 'SKAITYTOJAS'))
+    );
 
 CREATE TABLE IF NOT EXISTS leidinys (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,13 +22,15 @@ CREATE TABLE IF NOT EXISTS leidinys (
     isbn          TEXT UNIQUE,
     zanras        TEXT,
     numeris       INTEGER
-);
+    );
 
 CREATE TABLE IF NOT EXISTS paskola (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     leidinio_id    INTEGER NOT NULL REFERENCES leidinys(id),
     naudotojo_id   INTEGER NOT NULL REFERENCES naudotojas(id),
-    paemimo_data   TEXT NOT NULL,
-    terminas       TEXT NOT NULL,
+    busena         TEXT NOT NULL
+    CHECK (busena IN ('REZERVUOTA', 'PASKOLINTA', 'GRAZINTA', 'ATSAUKTA')),
+    paemimo_data   TEXT,
+    terminas       TEXT,
     grazinimo_data TEXT
-);
+    );

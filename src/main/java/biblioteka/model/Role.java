@@ -18,7 +18,8 @@ public enum Role {
 
     SKAITYTOJAS(EnumSet.of(
             Veiksmas.PERZIURETI_KNYGAS,
-            Veiksmas.PERZIURETI_SAVO_PASKOLAS));
+            Veiksmas.PERZIURETI_SAVO_PASKOLAS,
+            Veiksmas.REZERVUOTI_KNYGA));
 
     private final Set<Veiksmas> teises;
 
