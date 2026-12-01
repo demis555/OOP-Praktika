@@ -114,4 +114,14 @@ public class LeidinysDao {
             }
         }
     }
+
+    public void atnaujintiEgzemplioriai(Leidinys l) throws SQLException {
+        String sql = "UPDATE leidinys SET egzemplioriai = ? WHERE id = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, l.getEgzemplioriai());
+            ps.setInt(2, l.getId());
+            ps.executeUpdate();
+        }
+    }
 }
