@@ -3,7 +3,6 @@ package biblioteka.dao;
 import biblioteka.db.Db;
 import biblioteka.model.Knyga;
 import biblioteka.model.Leidinys;
-import biblioteka.model.Naudotojas;
 import biblioteka.model.Zurnalas;
 
 import java.sql.Connection;
@@ -73,23 +72,19 @@ public class LeidinysDao {
         return sarasas;
     }
 
-    /** Pagal stulpelį "tipas" nusprendžia, ar sukurti Knyga, ar Zurnalas. */
-    private Leidinys isEilutes(ResultSet rs) throws SQLException {
-        String tipas = rs.getString("tipas");
-        int id = rs.getInt("id");
-        String pavadinimas = rs.getString("pavadinimas");
-        int metai = rs.getInt("metai");
-        int egzemplioriai = rs.getInt("egzemplioriai");
-
-        if (tipas.equals("KNYGA")) {
-            return new Knyga(id, pavadinimas, metai, egzemplioriai,
-                    rs.getString("autorius"), rs.getString("isbn"), rs.getString("zanras"));
+    /** Įrašo į DB dabartinį leidinio egzempliorių skaičių. */
+    public void atnaujintiEgzemplioriai(Leidinys l) throws SQLException {
+        String sql = "UPDATE leidinys SET egzemplioriai = ? WHERE id = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, l.getEgzemplioriai());
+            ps.setInt(2, l.getId());
+            ps.executeUpdate();
         }
-        return new Zurnalas(id, pavadinimas, metai, egzemplioriai, rs.getInt("numeris"));
     }
 
-    public List<Leidinys> visi() throws SQLException{
-        String sql = "SELECT * FROM leidinys ORDER BY pavadinimas ";
+    public List<Leidinys> visi() throws SQLException {
+        String sql = "SELECT * FROM leidinys ORDER BY pavadinimas";
         List<Leidinys> sarasas = new ArrayList<>();
         try (Connection c = Db.connect();
              PreparedStatement ps = c.prepareStatement(sql);
@@ -115,13 +110,68 @@ public class LeidinysDao {
         }
     }
 
-    public void atnaujintiEgzemplioriai(Leidinys l) throws SQLException {
-        String sql = "UPDATE leidinys SET egzemplioriai = ? WHERE id = ?";
+    /** Atnaujina esamo leidinio duomenis (tipas nekeičiamas). */
+    public void atnaujinti(Leidinys l) throws SQLException {
+        String sql = "UPDATE leidinys "
+                + "SET pavadinimas = ?, metai = ?, egzemplioriai = ?, autorius = ?, isbn = ?, zanras = ?, numeris = ? "
+                + "WHERE id = ?";
         try (Connection c = Db.connect();
              PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, l.getEgzemplioriai());
-            ps.setInt(2, l.getId());
+            ps.setString(1, l.getPavadinimas());
+            ps.setInt(2, l.getMetai());
+            ps.setInt(3, l.getEgzemplioriai());
+            if (l instanceof Knyga k) {
+                ps.setString(4, k.getAutorius());
+                ps.setString(5, k.getIsbn());
+                ps.setString(6, k.getZanras());
+                ps.setNull(7, Types.INTEGER);
+            } else if (l instanceof Zurnalas z) {
+                ps.setNull(4, Types.VARCHAR);
+                ps.setNull(5, Types.VARCHAR);
+                ps.setNull(6, Types.VARCHAR);
+                ps.setInt(7, z.getNumeris());
+            }
+            ps.setInt(8, l.getId());
             ps.executeUpdate();
         }
+    }
+
+    public void salinti(int id) throws SQLException {
+        String sql = "DELETE FROM leidinys WHERE id = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    /** Randa knygą pagal ISBN (be brūkšnelių) arba grąžina null. */
+    public Leidinys rastiPagalIsbn(String isbn) throws SQLException {
+        String sql = "SELECT * FROM leidinys WHERE isbn = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, isbn);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return isEilutes(rs);
+                }
+                return null;
+            }
+        }
+    }
+
+    /** Pagal stulpelį "tipas" nusprendžia, ar sukurti Knyga, ar Zurnalas. */
+    private Leidinys isEilutes(ResultSet rs) throws SQLException {
+        String tipas = rs.getString("tipas");
+        int id = rs.getInt("id");
+        String pavadinimas = rs.getString("pavadinimas");
+        int metai = rs.getInt("metai");
+        int egzemplioriai = rs.getInt("egzemplioriai");
+
+        if (tipas.equals("KNYGA")) {
+            return new Knyga(id, pavadinimas, metai, egzemplioriai,
+                    rs.getString("autorius"), rs.getString("isbn"), rs.getString("zanras"));
+        }
+        return new Zurnalas(id, pavadinimas, metai, egzemplioriai, rs.getInt("numeris"));
     }
 }

@@ -68,6 +68,32 @@ public class NaudotojasDao {
         }
     }
 
+    /** Randa naudotoją pagal el. paštą arba grąžina null. */
+    public Naudotojas rastiPagalElPasta(String elPastas) throws SQLException {
+        String sql = "SELECT * FROM naudotojas WHERE el_pastas = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, elPastas);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return isEilutes(rs);
+                }
+                return null;
+            }
+        }
+    }
+
+    /** Įrašo į DB naują naudotojo rolę. */
+    public void atnaujintiRole(Naudotojas n) throws SQLException {
+        String sql = "UPDATE naudotojas SET role = ? WHERE id = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, n.getRole().name());
+            ps.setInt(2, n.getId());
+            ps.executeUpdate();
+        }
+    }
+
     /** Grąžina visus naudotojus pagal pavardę. */
     public List<Naudotojas> visi() throws SQLException {
         String sql = "SELECT * FROM naudotojas ORDER BY pavarde, vardas";

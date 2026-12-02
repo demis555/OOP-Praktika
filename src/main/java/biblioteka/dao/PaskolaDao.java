@@ -75,6 +75,36 @@ public class PaskolaDao {
         }
     }
 
+    /** Visos to naudotojo paskolos ir rezervacijos, naujausios pirmos. */
+    public List<Paskola> rastiPagalNaudotoja(int naudotojoId) throws SQLException {
+        String sql = "SELECT * FROM paskola WHERE naudotojo_id = ? ORDER BY id DESC";
+        List<Paskola> sarasas = new ArrayList<>();
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, naudotojoId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    sarasas.add(isEilutes(rs));
+                }
+            }
+        }
+        return sarasas;
+    }
+
+    /** Paskolos, kurios dar nebaigtos: rezervuotos arba išduotos (negrąžintos). */
+    public List<Paskola> rastiAktyvias() throws SQLException {
+        String sql = "SELECT * FROM paskola WHERE busena IN ('REZERVUOTA', 'PASKOLINTA') ORDER BY id";
+        List<Paskola> sarasas = new ArrayList<>();
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                sarasas.add(isEilutes(rs));
+            }
+        }
+        return sarasas;
+    }
+
     /** Paskolos, kurios išduotos ir kurių terminas jau praėjo. */
     public List<Paskola> rastiVeluojancias() throws SQLException {
         String sql = "SELECT * FROM paskola WHERE busena = 'PASKOLINTA' AND terminas < ? ORDER BY terminas";
@@ -91,6 +121,18 @@ public class PaskolaDao {
         return sarasas;
     }
 
+    /** Ar leidinys turi bent vieną paskolą ar rezervaciją (įskaitant seną istoriją). */
+    public boolean turiPaskolu(int leidinioId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM paskola WHERE leidinio_id = ?";
+        try (Connection c = Db.connect();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, leidinioId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
+    }
+
     /** Eilutės pavertimas Paskola objektu: reikia surasti ir leidinį, ir naudotoją. */
     private Paskola isEilutes(ResultSet rs) throws SQLException {
         Naudotojas naudotojas = naudotojasDao.rastiPagalId(rs.getInt("naudotojo_id"));
@@ -105,21 +147,6 @@ public class PaskolaDao {
                 data(rs.getString("grazinimo_data")));
     }
 
-    public List<Paskola> rastiPagalNaudotoja(int naudotojoId) throws SQLException {
-        String sql = "SELECT * FROM paskola WHERE naudotojo_id = ? ORDER BY id DESC";
-        List<Paskola> sarasas = new ArrayList<>();
-        try (Connection c = Db.connect();
-             PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, naudotojoId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    sarasas.add(isEilutes(rs));
-                }
-            }
-        }
-        return sarasas;
-    }
-
     /** LocalDate -> tekstas DB (null lieka null). */
     private static String tekstas(LocalDate data) {
         return data == null ? null : data.toString();
@@ -129,5 +156,4 @@ public class PaskolaDao {
     private static LocalDate data(String tekstas) {
         return tekstas == null ? null : LocalDate.parse(tekstas);
     }
-
 }
