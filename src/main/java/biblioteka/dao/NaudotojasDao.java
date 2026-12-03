@@ -83,7 +83,7 @@ public class NaudotojasDao {
         }
     }
 
-    /** Įrašo į DB naują naudotojo rolę. */
+    // Įrašo į DB naują naudotojo rolę.
     public void atnaujintiRole(Naudotojas n) throws SQLException {
         String sql = "UPDATE naudotojas SET role = ? WHERE id = ?";
         try (Connection c = Db.connect();
@@ -94,7 +94,7 @@ public class NaudotojasDao {
         }
     }
 
-    /** Grąžina visus naudotojus pagal pavardę. */
+    // Grąžina visus naudotojus pagal pavardę.
     public List<Naudotojas> visi() throws SQLException {
         String sql = "SELECT * FROM naudotojas ORDER BY pavarde, vardas";
         List<Naudotojas> sarasas = new ArrayList<>();
@@ -108,7 +108,7 @@ public class NaudotojasDao {
         return sarasas;
     }
 
-    /** Vienos DB eilutės pavertimas Naudotojas objektu. */
+    // Vienos DB eilutės pavertimas Naudotojas objektu.
     private Naudotojas isEilutes(ResultSet rs) throws SQLException {
         return new Naudotojas(
                 rs.getInt("id"),

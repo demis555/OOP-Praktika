@@ -11,19 +11,21 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.stream.Collectors;
 
-/**
- * Atsakinga už ryšį su SQLite duomenų baze ir lentelių sukūrimą.
- */
+// Atsakinga už ryšį su SQLite duomenų baze ir lentelių sukūrimą.
+
 public final class Db {
 
-    private static final String URL = "jdbc:sqlite:biblioteka.db";
+    // DB failo vardas. Pagal nutylėjimą "biblioteka.db", testai nustato kitą per savybę "biblioteka.db".
+    private static String url() {
+        return "jdbc:sqlite:" + System.getProperty("biblioteka.db", "biblioteka.db");
+    }
 
     private Db() {
     }
 
-    /** Atidaro naują ryšį. Išoriniai raktai SQLite turi būti įjungiami kiekvieną kartą. */
+    // Atidaro naują ryšį. Išoriniai raktai SQLite turi būti įjungiami kiekvieną kartą.
     public static Connection connect() throws SQLException {
-        Connection c = DriverManager.getConnection(URL);
+        Connection c = DriverManager.getConnection(url());
         try (Statement st = c.createStatement()) {
             st.execute("PRAGMA foreign_keys = ON");
         }

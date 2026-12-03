@@ -28,7 +28,7 @@ public class Paskola {
         return new Paskola(0, leidinys, naudotojas, PaskolosBusena.REZERVUOTA, null, null, null);
     }
 
-    /** Pilnas konstruktorius skaitant iš duomenų bazės. */
+    // Pilnas konstruktorius skaitant iš duomenų bazės.
     public Paskola(int id, Leidinys leidinys, Naudotojas naudotojas, PaskolosBusena busena,
                    LocalDate paemimoData, LocalDate terminas, LocalDate grazinimoData) {
         this.id = id;

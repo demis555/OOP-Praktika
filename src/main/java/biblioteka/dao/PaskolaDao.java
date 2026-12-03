@@ -121,7 +121,7 @@ public class PaskolaDao {
         return sarasas;
     }
 
-    /** Ar leidinys turi bent vieną paskolą ar rezervaciją (įskaitant seną istoriją). */
+    // Ar leidinys turi bent vieną paskolą ar rezervaciją (įskaitant seną istoriją).
     public boolean turiPaskolu(int leidinioId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM paskola WHERE leidinio_id = ?";
         try (Connection c = Db.connect();
@@ -133,7 +133,7 @@ public class PaskolaDao {
         }
     }
 
-    /** Eilutės pavertimas Paskola objektu: reikia surasti ir leidinį, ir naudotoją. */
+    // Eilutės pavertimas Paskola objektu: reikia surasti ir leidinį, ir naudotoją.
     private Paskola isEilutes(ResultSet rs) throws SQLException {
         Naudotojas naudotojas = naudotojasDao.rastiPagalId(rs.getInt("naudotojo_id"));
         Leidinys leidinys = leidinysDao.rastiPagalId(rs.getInt("leidinio_id"));
@@ -147,12 +147,12 @@ public class PaskolaDao {
                 data(rs.getString("grazinimo_data")));
     }
 
-    /** LocalDate -> tekstas DB (null lieka null). */
+    // LocalDate -> tekstas DB (null lieka null).
     private static String tekstas(LocalDate data) {
         return data == null ? null : data.toString();
     }
 
-    /** Tekstas iš DB -> LocalDate (null lieka null). */
+    // Tekstas iš DB -> LocalDate (null lieka null).
     private static LocalDate data(String tekstas) {
         return tekstas == null ? null : LocalDate.parse(tekstas);
     }
